@@ -3,150 +3,1017 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sterr - AI gratis dari komunitas</title>
+<title>Sterr — Community LLM Gateway</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--bd:#2a2e38;--tx:#e8eaf0;--mu:#8b91a0;--ac:#7c9cff;--ok:#4ade80;--er:#f87171}
-@media(prefers-color-scheme:light){:root{--bg:#f4f5f8;--card:#fff;--bd:#dfe2ea;--tx:#1b1e26;--mu:#667085;--ac:#3b5bdb;--ok:#16a34a;--er:#dc2626}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:5}
-h1{font-size:18px;margin:0}main{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
-.card h2{font-size:13px;margin:0 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.big{font-size:28px;font-weight:700}
-button,.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
-button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.45;cursor:not-allowed}
-input,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px;font:inherit;margin:4px 0 10px}
-code,.mono{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}.box{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:6px 0}
-.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--bd)}.bar i{display:block;height:100%;background:var(--ac)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
-.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}.er{color:var(--er)}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;max-width:440px;width:92%;padding:18px}dialog::backdrop{background:#0009}
-pre{white-space:pre-wrap;margin:8px 0 0}
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --inset: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text: #09090b;
+  --muted: #71717a;
+  --primary: #18181b;
+  --primary-fg: #ffffff;
+  --primary-hover: #27272a;
+  --ok: #16a34a;
+  --ok-bg: rgba(22, 163, 74, 0.1);
+  --warn: #d97706;
+  --warn-bg: rgba(217, 119, 6, 0.1);
+  --err: #dc2626;
+  --err-bg: rgba(220, 38, 38, 0.08);
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #09090b;
+    --surface: #111113;
+    --inset: #18181b;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --primary: #fafafa;
+    --primary-fg: #09090b;
+    --primary-hover: #e4e4e7;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.12);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --err: #f87171;
+    --err-bg: rgba(248, 113, 113, 0.1);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.brand-badge {
+  font: 600 11px/1 var(--mono);
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font: 500 13px/1 var(--mono);
+}
+
+.user-pill img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card h2 {
+  font: 600 11px/1.2 var(--mono);
+  margin: 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.metric-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.big {
+  font: 700 28px/1.1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.sub-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sub-metrics b {
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font: 500 13px/1.2 var(--sans);
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+button.primary, .btn.primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+button.primary:hover, .btn.primary:hover {
+  background: var(--primary-hover);
+}
+
+button.ghost, .btn.ghost {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+button.ghost:hover, .btn.ghost:hover {
+  border-color: var(--border-strong);
+  background: var(--inset);
+}
+
+button.danger {
+  background: transparent;
+  color: var(--err);
+  border-color: var(--border);
+}
+
+button.danger:hover {
+  background: var(--err-bg);
+  border-color: var(--err);
+}
+
+button.sm {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input, textarea, select {
+  width: 100%;
+  background: var(--inset);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font: 13px/1.45 var(--sans);
+  margin: 4px 0 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input.mono-in, textarea.mono-in {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--text);
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+code, .mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.code-box {
+  position: relative;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.tab {
+  min-height: 26px;
+  padding: 3px 9px;
+  font: 500 12px/1 var(--mono);
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.tab.active {
+  background: var(--inset);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.bar {
+  height: 8px;
+  background: var(--inset);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 8px 0 10px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transition: width 0.3s ease;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child { border-bottom: 0; padding-bottom: 0; }
+.row:first-child { padding-top: 0; }
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.rank-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.rank-item:first-child { padding-top: 0; }
+
+.rank-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rank-num {
+  font: 600 11px/1 var(--mono);
+  color: var(--muted);
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.rank-model {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-count {
+  font: 600 12px/1 var(--mono);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 11px/1.2 var(--mono);
+}
+
+.status-badge.ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.status-badge.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.status-badge.neutral {
+  color: var(--muted);
+  background: var(--inset);
+  border: 1px solid var(--border);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.alert {
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13px;
+  border: 1px solid var(--err);
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.key-reveal {
+  border: 1px solid var(--ok);
+  background: var(--ok-bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.key-reveal-note {
+  font-size: 12px;
+  color: var(--ok);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.mu { color: var(--muted); font-size: 12.5px; }
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.preset-btn {
+  min-height: 25px;
+  padding: 3px 8px;
+  font: 500 11.5px/1 var(--mono);
+  background: var(--inset);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.preset-btn:hover {
+  border-color: var(--text);
+}
+
+dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-width: 450px;
+  width: calc(100% - 24px);
+  padding: 0;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.dlg-inner {
+  padding: 18px;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dlg-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.play-out {
+  margin-top: 10px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: none;
+}
+
+.play-out.show { display: block; }
+.play-out.err { color: var(--err); border-color: var(--err); background: var(--err-bg); }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  font: 12px/1.4 var(--mono);
+  color: var(--muted);
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
 </style>
 </head>
 <body>
+
 <header>
-  <button id="bContrib">+ Contribute</button>
-  <h1>Sterr</h1>
-  <div id="auth"></div>
+  <div class="nav-inner">
+    <div class="brand">
+      <span>sterr</span>
+      <span class="brand-badge">v1</span>
+    </div>
+    <div class="nav-actions">
+      <button class="ghost sm" id="bContrib">+ Contribute</button>
+      <div id="auth"></div>
+    </div>
+  </div>
 </header>
+
 <main>
   <div id="warn"></div>
-  <div class="grid">
-    <div class="card"><h2>Kontributor</h2><div class="big" id="sC">-</div><div class="mu" id="sD"></div></div>
-    <div class="card"><h2>Model teratas</h2><div id="sT" class="mu">-</div></div>
+
+  <div class="stats-grid">
+    <div class="card">
+      <div class="card-head">
+        <h2>Jaringan Komunitas</h2>
+        <span class="status-badge neutral" id="sStore">memuat...</span>
+      </div>
+      <div class="metric-row">
+        <div>
+          <div class="big" id="sC">-</div>
+          <div class="mu">kontributor</div>
+        </div>
+        <div>
+          <div class="big" id="sDCount">-</div>
+          <div class="mu">model aktif</div>
+        </div>
+      </div>
+      <div class="sub-metrics">
+        <span>Total dilayani: <b id="sTok">0</b> token</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Model Teratas</h2>
+        <span class="mu">berdasarkan request</span>
+      </div>
+      <div id="sT" class="mu">Memuat data...</div>
+    </div>
   </div>
+
   <div id="user"></div>
+
+  <div class="foot">
+    <span>OpenAI-compatible pool · community/sterr</span>
+    <span id="footStore"></span>
+  </div>
 </main>
 
 <dialog id="dlg">
-  <h3 style="margin-top:0">Contribute API key</h3>
-  <div id="dBody"></div>
-  <div style="text-align:right;margin-top:6px"><button class="g" onclick="dlg.close()">Tutup</button></div>
+  <div class="dlg-inner">
+    <div class="dlg-head">
+      <h3>Donasikan API Key</h3>
+      <button class="ghost sm" type="button" onclick="dlg.close()">Tutup</button>
+    </div>
+    <div id="dBody"></div>
+  </div>
 </dialog>
 
 <script>
-const $ = s => document.querySelector(s), dlg = $('#dlg');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api = (p, o) => fetch('/api/' + p, o).then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
-const post = (p, b) => api(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
-const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'K' : n;
-const copy = t => navigator.clipboard.writeText(t).then(() => alert('Tersalin'));
-let key = null, me = null;
+const $ = s => document.querySelector(s);
+const dlg = $('#dlg');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
 
-(function () { // key baru dari cookie sementara: tampil sekali, lalu dihapus
+const api = async (p, o) => {
+  const r = await fetch('/api/' + p, o);
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, d };
+};
+
+const post = (p, b) => api(p, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(b || {})
+});
+
+const fmt = n => {
+  n = Number(n) || 0;
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(n);
+};
+
+async function copyText(text, btn) {
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch {}
+  }
+  if (btn) {
+    const prev = btn.textContent;
+    btn.textContent = ok ? 'Tersalin ✓' : 'Gagal salin';
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  }
+}
+
+let key = null;
+let me = null;
+let activeTab = 'client';
+
+(function () {
   const m = document.cookie.match(/(?:^|; )nk=([^;]*)/);
-  if (m) { key = m[1]; document.cookie = 'nk=; Max-Age=0; Path=/'; }
+  if (m) {
+    try { key = decodeURIComponent(m[1]); } catch { key = m[1]; }
+    document.cookie = 'nk=; Max-Age=0; Path=/; SameSite=Lax';
+  }
 })();
+
+dlg.addEventListener('click', e => {
+  if (e.target === dlg) dlg.close();
+});
+
+const GH_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 
 async function load() {
   const [s, m] = await Promise.all([api('stats'), api('me')]);
-  me = m.d;
-  $('#sC').textContent = s.d.contributors ?? 0;
-  $('#sD').textContent = (s.d.donations ?? 0) + ' donasi aktif · ' + fmt(s.d.tot || 0) + ' token dilayani';
-  $('#sT').innerHTML = (s.d.top || []).length
-    ? s.d.top.map(([n, c], i) => `<div class="row"><span>${i + 1}. ${esc(n)}</span><span>${c}x</span></div>`).join('')
-    : 'Belum ada pemakaian';
+  me = m.d || { guest: 1 };
+  const sd = s.d || {};
+
+  $('#sC').textContent = sd.contributors ?? 0;
+  $('#sDCount').textContent = sd.donations ?? 0;
+  $('#sTok').textContent = fmt(sd.tot || 0);
+
+  const storeName = sd.store || 'memory';
+  $('#sStore').textContent = storeName === 'memory' ? 'memori sementara' : storeName;
+  $('#footStore').textContent = storeName === 'memory'
+    ? 'storage: memory'
+    : 'storage: ' + storeName + (storeName.includes('blob') ? ' (encrypted)' : '');
+
+  const top = sd.top || [];
+  $('#sT').innerHTML = top.length
+    ? top.map(([n, c], i) => `
+      <div class="rank-item">
+        <div class="rank-name">
+          <span class="rank-num">${i + 1}.</span>
+          <span class="rank-model" title="${esc(n)}">${esc(n)}</span>
+        </div>
+        <span class="rank-count">${esc(c)}x</span>
+      </div>`).join('')
+    : '<div class="mu">Belum ada pemakaian tercatat.</div>';
+
   const w = [];
-  if ((s.d.setup || []).length) w.push('Isi Environment Variables di Vercel: ' + s.d.setup.join(', '));
-  if (s.d.store === 'memory') w.push('Storage belum terpasang, data hanya sementara. Hubungkan Upstash Redis atau Blob di Vercel → Storage.');
-  $('#warn').innerHTML = w.map(x => `<div class="card er">${esc(x)}</div>`).join('') + (s.d.store !== 'memory' ? '<div class="card mu">Storage aktif: ' + esc(s.d.store.split('+').join(' + ')) + (s.d.store.includes('blob') ? ' (Blob terenkripsi)' : '') + '</div>' : '');
+  if ((sd.setup || []).length) {
+    w.push('Konfigurasi belum lengkap. Tambahkan Environment Variables di Vercel: ' + sd.setup.join(', '));
+  }
+  if (storeName === 'memory') {
+    w.push('Storage permanen belum aktif (masih mode memory). Pastikan BLOB_READ_WRITE_TOKEN atau Upstash Redis terpasang lalu redeploy.');
+  }
+  $('#warn').innerHTML = w.map(x => `<div class="alert">${esc(x)}</div>`).join('');
+
   $('#auth').innerHTML = me.guest
-    ? '<a class="btn" href="/api/login">Login GitHub</a>'
-    : `<span class="mu">${esc(me.login)}</span> <button class="g" onclick="location='/api/logout'">Keluar</button>`;
+    ? `<a class="btn primary sm" href="/api/login">${GH_ICON} Login GitHub</a>`
+    : `<span class="user-pill"><img src="https://github.com/${encodeURIComponent(me.login)}.png?size=64" alt="" onerror="this.style.display='none'">${esc(me.login)}</span>
+       <a class="btn ghost sm" href="/api/logout">Keluar</a>`;
+
+  renderUser();
+}
+
+function getSnippet(tab, base, k) {
+  if (tab === 'curl') {
+    return `curl ${base}/chat/completions \
+  -H "Authorization: Bearer ${k}" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"community/sterr","messages":[{"role":"user","content":"Halo"}]}'`;
+  }
+  if (tab === 'python') {
+    return `from openai import OpenAI
+
+client = OpenAI(base_url="${base}", api_key="${k}")
+res = client.chat.completions.create(
+    model="community/sterr",
+    messages=[{"role": "user", "content": "Halo"}]
+)
+print(res.choices[0].message.content)`;
+  }
+  return `Base URL : ${base}
+Model ID : community/sterr
+API Key  : ${k}`;
+}
+
+function setTab(t) {
+  activeTab = t;
   renderUser();
 }
 
 function renderUser() {
   if (!me || me.guest) {
-    $('#user').innerHTML = '<div class="card">Login dengan GitHub untuk mendapat API key gratis (150 juta token) dan mencoba Sterr.</div>';
+    $('#user').innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <h2>Mulai Menggunakan Sterr</h2>
+        </div>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">
+          Login menggunakan akun GitHub untuk mendapatkan API key gratis dengan kuota awal <b>150 juta token</b>, atau donasikan API key provider AI milikmu untuk menambah kapasitas bersama (+20M token per donasi).
+        </p>
+        <a class="btn primary" href="/api/login">${GH_ICON} Login dengan GitHub</a>
+      </div>`;
     return;
   }
-  const pct = Math.min(100, me.used / me.limit * 100), left = Math.max(0, me.limit - me.used);
-  const base = location.origin + '/v1', k = key || 'sterr-xxxxxxxx';
+
+  const limit = Number(me.limit) || 0;
+  const used = Number(me.used) || 0;
+  const pct = limit > 0 ? Math.min(100, Math.max(0, (used / limit) * 100)) : 0;
+  const left = Math.max(0, limit - used);
+  const base = location.origin + '/v1';
+  const displayKey = key || 'sterr-••••••••••••••••';
+  const snippet = getSnippet(activeTab, base, displayKey);
+  const donations = Array.isArray(me.donations) ? me.donations : [];
+
   $('#user').innerHTML = `
-  <div class="card"><h2>API key</h2>
-    ${key ? `<div class="box mono">${esc(key)}</div><div class="er mu">Simpan sekarang. Key ini tidak akan ditampilkan lagi.</div><button onclick="copy(key)">Salin key</button> `
-          : '<div class="mu">Key sudah dibuat dan tidak bisa dilihat lagi.</div>'}
-    <button class="g" onclick="regen()">Buat ulang key</button>
-    <div class="mu" style="margin-top:10px">Pengaturan untuk Hermes / OpenClaw / klien OpenAI-compatible:</div>
-    <div class="box mono">Base URL: ${esc(base)}<br>Model: community/sterr<br>API key: ${esc(k)}</div>
-    <button class="g" onclick="copy('${esc(base)}')">Salin Base URL</button>
-    <div class="mu" style="margin-top:10px">Contoh curl:</div>
-    <div class="box mono">curl ${esc(base)}/chat/completions -H "Authorization: Bearer ${esc(k)}" -H "Content-Type: application/json" -d '{"model":"community/sterr","messages":[{"role":"user","content":"Halo"}]}'</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <h2>API Key & Integrasi</h2>
+      <button class="ghost sm" type="button" onclick="regen()">Buat Ulang Key</button>
+    </div>
+
+    ${key ? `
+      <div class="key-reveal">
+        <div class="key-reveal-note">Simpan API key ini sekarang — hanya ditampilkan satu kali.</div>
+        <div class="code-box" style="margin:0 0 8px;background:var(--surface)">${esc(key)}</div>
+        <button class="primary sm" type="button" id="bCopyKey">Salin API Key</button>
+      </div>` : `
+      <div class="mu" style="margin-bottom:8px">
+        Key aktif tersimpan aman (hash). Klik <b>Buat Ulang Key</b> jika lupa atau ingin menggantinya.
+      </div>`}
+
+    <div class="tabs">
+      <button type="button" class="tab ${activeTab === 'client' ? 'active' : ''}" onclick="setTab('client')">OpenClaw / Client</button>
+      <button type="button" class="tab ${activeTab === 'curl' ? 'active' : ''}" onclick="setTab('curl')">cURL</button>
+      <button type="button" class="tab ${activeTab === 'python' ? 'active' : ''}" onclick="setTab('python')">Python</button>
+    </div>
+    <div class="code-box" id="snipBox">${esc(snippet)}</div>
+    <div class="btn-group">
+      <button class="ghost sm" type="button" id="bCopySnip">Salin Konfigurasi</button>
+      <button class="ghost sm" type="button" id="bCopyUrl">Salin Base URL</button>
+    </div>
   </div>
-  <div class="card"><h2>Kuota</h2>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <h2>Kuota Pemakaian</h2>
+      <span class="mu">${pct.toFixed(1)}% terpakai</span>
+    </div>
     <div class="bar"><i style="width:${pct}%"></i></div>
-    <div class="row"><span>Sisa ${fmt(left)} dari ${fmt(me.limit)} token</span>
-    <button id="bR" ${me.canReset ? '' : 'disabled'} onclick="resetQ()">${me.canReset ? 'Reset kuota saya' : 'Bisa reset ' + Math.ceil(me.resetIn / 864e5) + ' hari lagi'}</button></div>
-    <div class="mu">Bonus +20M token untuk setiap key yang kamu donasikan (maks 5). Pemakaian dihitung perkiraan.</div>
+    <div class="row">
+      <div>
+        <div style="font:600 13.5px/1.3 var(--mono)">Sisa ${fmt(left)} <span class="mu">/ ${fmt(limit)} token</span></div>
+        <div class="mu" style="margin-top:2px">Bonus +20M token per key yang didonasikan (maks 5 key).</div>
+      </div>
+      <button class="ghost sm" type="button" id="bR" ${me.canReset ? '' : 'disabled'} onclick="resetQ()">
+        ${me.canReset ? 'Reset Kuota' : 'Reset ' + Math.ceil((me.resetIn || 0) / 864e5) + ' hari lagi'}
+      </button>
+    </div>
   </div>
-  <div class="card"><h2>Donasi saya</h2>
-    ${me.donations.length ? me.donations.map(d => `<div class="row"><span>${esc(d.model)} <span class="${d.ok ? 'ok' : 'er'}">${d.ok ? 'aktif' : 'istirahat'}</span> <span class="mu">${d.tools ? 'tools' : ''}</span></span><button class="g" onclick="revoke('${esc(d.id)}')">Cabut</button></div>`).join('') : '<div class="mu">Belum ada. Klik Contribute di kiri atas.</div>'}
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <h2>Donasi Saya (${donations.length}/5)</h2>
+      <button class="ghost sm" type="button" onclick="$('#bContrib').click()">+ Tambah</button>
+    </div>
+    ${donations.length ? donations.map(d => `
+      <div class="row">
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="mono" style="font-weight:600">${esc(d.model)}</span>
+            <span class="status-badge ${d.ok ? 'ok' : 'warn'}"><span class="dot"></span>${d.ok ? 'aktif' : 'istirahat'}</span>
+            ${d.tools ? '<span class="status-badge neutral">tools</span>' : ''}
+          </div>
+          ${!d.ok ? '<div class="mu" style="margin-top:3px">Sedang jeda otomatis karena gagal/rate-limit (10 mnt – 24 jam).</div>' : ''}
+        </div>
+        <button class="danger sm" type="button" onclick="revoke('${esc(d.id)}')">Cabut</button>
+      </div>`).join('') : '<div class="mu">Belum ada API key yang didonasikan. Klik <b>+ Contribute</b> untuk menambah kuota.</div>'}
   </div>
-  <div class="card"><h2>Playground</h2>
-    <textarea id="pq" rows="3" placeholder="Tanya sesuatu ke community/sterr..."></textarea>
-    <button id="pb" onclick="play()">Kirim</button><pre id="pa" class="mu"></pre>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Playground</h2>
+      <span class="brand-badge">community/sterr</span>
+    </div>
+    <textarea id="pq" rows="3" placeholder="Tulis pesan untuk menguji respons model... (Ctrl+Enter untuk kirim)"></textarea>
+    <div class="row" style="padding-top:0;border:0">
+      <div class="mu">Menggunakan sesi login aktif</div>
+      <button class="primary" type="button" id="pb" onclick="play()">Kirim Pesan</button>
+    </div>
+    <div id="pa" class="play-out"></div>
   </div>`;
+
+  if (key && $('#bCopyKey')) {
+    $('#bCopyKey').onclick = function () { copyText(key, this); };
+  }
+  if ($('#bCopySnip')) {
+    $('#bCopySnip').onclick = function () { copyText(snippet, this); };
+  }
+  if ($('#bCopyUrl')) {
+    $('#bCopyUrl').onclick = function () { copyText(base, this); };
+  }
+  if ($('#pq')) {
+    $('#pq').addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        play();
+      }
+    });
+  }
 }
 
 async function regen() {
-  if (!confirm('Key lama akan langsung mati. Lanjut?')) return;
-  const r = await post('regen'); if (r.ok) { key = r.d.key; renderUser(); } else alert(r.d.error);
+  if (!confirm('API key lama akan langsung dinonaktifkan. Buat key baru?')) return;
+  const r = await post('regen');
+  if (r.ok && r.d.key) {
+    key = r.d.key;
+    renderUser();
+  } else {
+    alert(r.d.error || 'Gagal membuat ulang key');
+  }
 }
-async function resetQ() { const r = await post('reset'); if (!r.ok) alert(r.d.error); load(); }
-async function revoke(id) { if (confirm('Cabut donasi ini?')) { await post('revoke', { id }); load(); } }
+
+async function resetQ() {
+  const r = await post('reset');
+  if (!r.ok) alert(r.d.error || 'Belum bisa mereset kuota');
+  load();
+}
+
+async function revoke(id) {
+  if (!confirm('Cabut donasi API key ini dari pool?')) return;
+  const r = await post('revoke', { id });
+  if (!r.ok) alert(r.d.error || 'Gagal mencabut donasi');
+  load();
+}
+
 async function play() {
-  const q = $('#pq').value.trim(); if (!q) return;
-  $('#pb').disabled = true; $('#pa').textContent = 'Menunggu...';
+  const pq = $('#pq');
+  const pb = $('#pb');
+  const pa = $('#pa');
+  if (!pq || !pb || !pa) return;
+
+  const q = pq.value.trim();
+  if (!q) return;
+
+  pb.disabled = true;
+  pb.textContent = 'Mengirim...';
+  pa.className = 'play-out show';
+  pa.textContent = 'Menghubungkan ke pool model...';
+
   try {
-    const r = await fetch('/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'community/sterr', messages: [{ role: 'user', content: q }], max_tokens: 512 }) });
-    const d = await r.json();
-    $('#pa').textContent = d.choices ? d.choices[0].message.content : (d.error && d.error.message) || 'Gagal';
-  } catch { $('#pa').textContent = 'Gagal terhubung'; }
-  $('#pb').disabled = false; load();
+    const r = await fetch('/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'community/sterr',
+        messages: [{ role: 'user', content: q }],
+        max_tokens: 1024,
+        stream: false
+      })
+    });
+
+    const raw = await r.text();
+    let d = null;
+    try { d = JSON.parse(raw); } catch {}
+
+    if (!r.ok) {
+      pa.className = 'play-out show err';
+      pa.textContent = (d && d.error && (d.error.message || d.error)) || `Error ${r.status}: Gagal mendapatkan respons`;
+    } else if (d && d.choices && d.choices[0]) {
+      const msg = d.choices[0].message || {};
+      const out = msg.content || msg.reasoning_content || '(Respons kosong dari model)';
+      pa.textContent = out.trim();
+    } else if (raw.includes('data:')) {
+      const chunks = raw.split('\n')
+        .filter(l => l.startsWith('data:') && !l.includes('[DONE]'))
+        .map(l => {
+          try {
+            const j = JSON.parse(l.slice(5).trim());
+            const delta = j.choices && j.choices[0] && j.choices[0].delta;
+            return (delta && (delta.content || delta.reasoning_content)) || '';
+          } catch { return ''; }
+        }).join('');
+      pa.textContent = chunks.trim() || 'Respons stream diterima tanpa konten teks.';
+    } else {
+      pa.className = 'play-out show err';
+      pa.textContent = 'Format respons tidak dikenali dari upstream.';
+    }
+  } catch (err) {
+    pa.className = 'play-out show err';
+    pa.textContent = 'Gagal terhubung ke server.';
+  } finally {
+    pb.disabled = false;
+    pb.textContent = 'Kirim Pesan';
+    load();
+  }
+}
+
+const PRESETS = [
+  { name: 'NVIDIA NIM', url: 'https://integrate.api.nvidia.com/v1', model: 'meta/llama-3.3-70b-instruct' },
+  { name: 'Groq', url: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+  { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+  { name: 'Google AI', url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+  { name: 'Cerebras', url: 'https://api.cerebras.ai/v1', model: 'llama-3.3-70b' }
+];
+
+function applyPreset(idx) {
+  const p = PRESETS[idx];
+  if (!p) return;
+  if ($('#fU')) $('#fU').value = p.url;
+  if ($('#fM')) $('#fM').placeholder = p.model;
 }
 
 $('#bContrib').onclick = () => {
   $('#dBody').innerHTML = (me && !me.guest) ? `
-    <div class="mu">Pakai key khusus dengan limit rendah. Key disimpan terenkripsi dan bisa kamu cabut kapan saja.</div>
-    <label>API link</label><input id="fU" placeholder="https://integrate.api.nvidia.com/v1">
-    <label>API key</label><input id="fK" type="password" autocomplete="off">
-    <label>Model ID</label><input id="fM" placeholder="meta/llama-3.1-70b-instruct">
-    <button id="fB" onclick="donate()">Test & Submit</button><div id="fR" style="margin-top:10px"></div>`
-    : '<p>Login GitHub dulu supaya kamu bisa mencabut donasi nanti.</p><a class="btn" href="/api/login">Login GitHub</a>';
+    <p class="mu" style="margin:0 0 10px">
+      Gunakan API key khusus dengan limit rendah. Key dienkripsi AES-256-GCM di server dan bisa dicabut kapan saja.
+    </p>
+    <div style="font-size:11.5px;color:var(--muted);font-weight:600">Isi cepat Base URL:</div>
+    <div class="presets">
+      ${PRESETS.map((p, i) => `<button type="button" class="preset-btn" onclick="applyPreset(${i})">${esc(p.name)}</button>`).join('')}
+    </div>
+    <form onsubmit="event.preventDefault(); donate();">
+      <label for="fU">API Base URL</label>
+      <input id="fU" class="mono-in" required placeholder="https://integrate.api.nvidia.com/v1">
+      <label for="fK">API Key</label>
+      <input id="fK" class="mono-in" type="password" required autocomplete="off" placeholder="sk-... atau nvapi-...">
+      <label for="fM">Model ID</label>
+      <input id="fM" class="mono-in" required placeholder="meta/llama-3.3-70b-instruct">
+      <button id="fB" class="primary" type="submit" style="width:100%">Uji Koneksi & Simpan</button>
+    </form>
+    <div id="fR" style="margin-top:10px;font-size:13px"></div>`
+    : `<p style="margin:0 0 12px;color:var(--muted)">Login dengan GitHub terlebih dahulu agar kamu bisa mengelola dan mencabut donasi API key kapan saja.</p>
+       <a class="btn primary" href="/api/login">${GH_ICON} Login GitHub</a>`;
   dlg.showModal();
 };
+
 async function donate() {
-  $('#fB').disabled = true; $('#fR').innerHTML = '<span class="mu">Menguji key...</span>';
-  const r = await post('donate', { url: $('#fU').value, key: $('#fK').value, model: $('#fM').value });
-  $('#fB').disabled = false;
-  $('#fR').innerHTML = r.ok
-    ? `<span class="ok">Berhasil! Latensi ${r.d.latency} ms, tool calling: ${r.d.tools ? 'ya' : 'tidak'}. Terima kasih!</span>`
-    : `<span class="er">${esc(r.d.error || 'Gagal')}</span>`;
-  if (r.ok) { $('#fK').value = ''; load(); }
+  const fB = $('#fB');
+  const fR = $('#fR');
+  if (!fB || !fR) return;
+
+  fB.disabled = true;
+  fB.textContent = 'Menguji API key...';
+  fR.innerHTML = '<span class="mu">Mengirim tes chat & pengecekan tool calling...</span>';
+
+  const r = await post('donate', {
+    url: $('#fU').value,
+    key: $('#fK').value,
+    model: $('#fM').value
+  });
+
+  fB.disabled = false;
+  fB.textContent = 'Uji Koneksi & Simpan';
+
+  if (r.ok) {
+    fR.innerHTML = `<span style="color:var(--ok);font-weight:600">Berhasil ditambahkan! Latensi ${esc(r.d.latency)} ms · Tool calling: ${r.d.tools ? 'ya' : 'tidak'}.</span>`;
+    $('#fK').value = '';
+    load();
+  } else {
+    fR.innerHTML = `<span style="color:var(--err)">${esc(r.d.error || 'Gagal memverifikasi key')}</span>`;
+  }
 }
+
 load();
 </script>
 </body>
