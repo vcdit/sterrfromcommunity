@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/sterr?r=:path*" },
+    { "source": "/v1/:path*", "destination": "/api/sterr?r=v1/:path*" }
+  ],
+  "functions": { "api/sterr.js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/cron", "schedule": "0 3 * * *" }]
+}
